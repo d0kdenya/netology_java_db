@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ru.netology.jdbc.config.SecurityConfig;
@@ -49,7 +50,8 @@ class PersonControllerTest {
 				new Person(2L, "Olga", "Ivanova", 22, "+2", "Kazan")
 		));
 
-		mockMvc.perform(get("/persons/younger-than").param("age", "30").with(user("user")))
+		mockMvc.perform(get("/persons/younger-than").param("age", "30")
+						.with(user("reader").authorities(new SimpleGrantedAuthority("ROLE_READ"))))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].age").value(22));
 	}
@@ -62,7 +64,7 @@ class PersonControllerTest {
 		mockMvc.perform(get("/persons/by-full-name")
 						.param("name", "Ivan")
 						.param("surname", "Petrov")
-						.with(user("user")))
+						.with(user("reader").authorities(new SimpleGrantedAuthority("ROLE_READ"))))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.surname").value("Petrov"));
 	}
@@ -74,7 +76,7 @@ class PersonControllerTest {
 		mockMvc.perform(get("/persons/by-full-name")
 						.param("name", "X")
 						.param("surname", "Y")
-						.with(user("user")))
+						.with(user("reader").authorities(new SimpleGrantedAuthority("ROLE_READ"))))
 				.andExpect(status().isNotFound());
 	}
 }
