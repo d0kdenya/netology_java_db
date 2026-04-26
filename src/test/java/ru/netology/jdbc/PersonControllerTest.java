@@ -3,8 +3,10 @@ package ru.netology.jdbc;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import ru.netology.jdbc.config.SecurityConfig;
 import ru.netology.jdbc.controller.PersonController;
 import ru.netology.jdbc.model.Person;
 import ru.netology.jdbc.repository.PersonRepository;
@@ -14,11 +16,13 @@ import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PersonController.class)
+@Import(SecurityConfig.class)
 class PersonControllerTest {
 
 	@Autowired
@@ -45,7 +49,7 @@ class PersonControllerTest {
 				new Person(2L, "Olga", "Ivanova", 22, "+2", "Kazan")
 		));
 
-		mockMvc.perform(get("/persons/younger-than").param("age", "30"))
+		mockMvc.perform(get("/persons/younger-than").param("age", "30").with(user("user")))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].age").value(22));
 	}
@@ -57,7 +61,8 @@ class PersonControllerTest {
 
 		mockMvc.perform(get("/persons/by-full-name")
 						.param("name", "Ivan")
-						.param("surname", "Petrov"))
+						.param("surname", "Petrov")
+						.with(user("user")))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.surname").value("Petrov"));
 	}
@@ -68,7 +73,8 @@ class PersonControllerTest {
 
 		mockMvc.perform(get("/persons/by-full-name")
 						.param("name", "X")
-						.param("surname", "Y"))
+						.param("surname", "Y")
+						.with(user("user")))
 				.andExpect(status().isNotFound());
 	}
 }
